@@ -29,9 +29,9 @@ void setup() {
     //Welcome screen
     lcd.setCursor(0, 0);
     lcd.print("Automatic AC");
-    lcd.setCursor(0, 1);;
-    lcd.print("Version : 10");
-    delay(4000);
+    lcd.setCursor(0, 1);
+    lcd.print("Version : 11");
+    delay(2000);
     lcd.clear();
 }
 
@@ -42,23 +42,73 @@ const uint16_t Temp74[] = { 4391, 4431, 526, 1628, 524, 551, 525, 1626, 526, 553
 const uint16_t Temp68[] = { 4390, 4432, 525, 1626, 527, 550, 526, 1629, 524, 550, 526, 550, 526, 552, 524, 550, 526, 1626, 527, 1626, 527, 552, 524, 548, 528, 551, 525, 1627, 526, 551, 525, 549, 527, 551, 525, 550, 526, 1627, 526, 1655, 498, 551, 525, 549, 527, 1628, 525, 1627, 526, 549, 527, 1627, 526, 1630, 523, 1628, 525, 1628, 525, 1628, 525, 1627, 526, 1629, 523, 1628, 525, 1627, 526, 1625, 528, 1627, 526, 1628, 525, 1628, 525, 1628, 525, 1628, 551, 1599, 527, 551, 525, 1628, 525, 1628, 524, 550, 526, 550, 526, 550, 526, 551, 525, 551, 525, 5224, 4390, 4432, 525, 551, 525, 1626, 526, 550, 526, 1626, 527, 1628, 525, 1628, 525, 1628, 524, 551, 525, 551, 525, 1628, 525, 1626, 527, 1627, 526, 578, 498, 1629, 524, 1627, 526, 1628, 525, 1626, 527, 551, 525, 550, 526, 1627, 526, 1625, 528, 552, 524, 550, 526, 1626, 553, 524, 526, 551, 525, 551, 525, 553, 523, 550, 526, 550, 526, 551, 525, 552, 524, 551, 525, 578, 498, 549, 527, 551, 525, 550, 526, 549, 527, 550, 526, 549, 527, 1626, 553, 523, 527, 550, 526, 1626, 526, 1626, 527, 1628, 525, 1627, 525, 1628, 525};
 
 void loop() {;
+    //For reading the serial output at baud 115200
+    Serial.println(F("Sending Raw Hex for Temp68"));
+    Serial.flush();
+    
+    //Declaring the timer in minutes, this is how you set the time
+    int Timer2 = 28800;
+    
+    //Sending the raw IR signal at 32Khz 
+    IrSender.sendRaw(Temp68, sizeof(Temp68) / sizeof(Temp68[0]), NEC_KHZ); // Note the approach used to automatically calculate the size of the array.
+
+    //Countdown to Night Mode
+    while(Timer2 > 0) {
+      Timer2 = Timer2-1;
+      
+      //Prints the temperature
+      lcd.setCursor(0, 0);
+      lcd.print("Temp Set : 68"); // Print a message to the LCD
+      
+      //Prints the Delay
+      lcd.setCursor(0, 1);
+      //Timer
+      lcd.print("Timer:"); // Print a message to the LCD
+      //Prints Hours
+      lcd.print((Timer2+1)/60/60); // Print a message to the LCD
+      lcd.print("h "); // Print a message to the LCD
+      //Prints Minutes
+      lcd.print(((Timer2+1)/60)%60); // Print a message to the LCD
+      lcd.print("m "); // Print a message to the LCD
+      //Prints Seconds
+      lcd.print((Timer2+1)%60); // Print a message to the LCD
+      lcd.print("s"); // Print a message to the LCD
+      delay(1000); // delay must be greater than 8 ms (RECORD_GAP_MICROS), otherwise the receiver sees it as one long signal
+      lcd.clear(); //Clears the LCD
+    }
+    //Declaring the timer in seconds, this is how you set the time | 28800 = 8 hours
+    int Timer = 28800;
+    
     //For reading the serial output
     Serial.println(F("Sending Raw Hex for Temp74"));
     Serial.flush();
     
     //Sending the raw IR signal at 32Khz 
     IrSender.sendRaw(Temp74, sizeof(Temp74) / sizeof(Temp74[0]), NEC_KHZ); // Note the approach used to automatically calculate the size of the array.
-    lcd.print("Temp Set : 74"); // Print a message to the LCD
-    delay(10000); // delay must be greater than 8 ms (RECORD_GAP_MICROS), otherwise the receiver sees it as one long signal
-    lcd.clear(); //Clears the LCD
     
-    //For reading the serial output at baud 115200
-    Serial.println(F("Sending Raw Hex for Temp68"));
-    Serial.flush();
-    
-    //Sending the raw IR signal at 32Khz 
-    IrSender.sendRaw(Temp68, sizeof(Temp68) / sizeof(Temp68[0]), NEC_KHZ); // Note the approach used to automatically calculate the size of the array.
-    lcd.print("Temp Set : 68"); // Print a message to the LCD
-    delay(10000); // delay must be greater than 8 ms (RECORD_GAP_MICROS), otherwise the receiver sees it as one long signal
-    lcd.clear(); // Clears the LCD
+
+    //Countdown to Day Mode
+    while(Timer > 0) {
+      Timer = Timer-1;
+      
+      //Prints the temperature
+      lcd.setCursor(0, 0);
+      lcd.print("Temp Set : 74"); // Print a message to the LCD
+      
+      //Prints the Delay
+      lcd.setCursor(0, 1);
+      //Timer
+      lcd.print("Timer:"); // Print a message to the LCD
+      //Prints Hours
+      lcd.print((Timer+1)/60/60); // Print a message to the LCD
+      lcd.print("h "); // Print a message to the LCD
+      //Prints Minutes
+      lcd.print(((Timer+1)/60)%60); // Print a message to the LCD
+      lcd.print("m "); // Print a message to the LCD
+      //Prints Seconds
+      lcd.print((Timer+1)%60); // Print a message to the LCD
+      lcd.print("s"); // Print a message to the LCD
+      delay(1000); // delay must be greater than 8 ms (RECORD_GAP_MICROS), otherwise the receiver sees it as one long signal
+      lcd.clear(); //Clears the LCD
+    }
 }
