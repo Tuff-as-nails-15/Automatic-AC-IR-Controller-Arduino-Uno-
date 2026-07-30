@@ -30,7 +30,12 @@ void setup() {
     lcd.setCursor(0, 0);
     lcd.print("Automatic AC");
     lcd.setCursor(0, 1);
-    lcd.print("Version : 11");
+    lcd.print("Version : 12");
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("Baud Rate");
+    lcd.setCursor(0, 1);
+    lcd.print("115200");
     delay(2000);
     lcd.clear();
 }
@@ -46,7 +51,7 @@ void loop() {;
     Serial.println(F("Sending Raw Hex for Temp68"));
     Serial.flush();
     
-    //Declaring the timer in minutes, this is how you set the time
+    //Declaring the timer in minutes, this is how you set the time cannot exceed 8 hours
     int Timer2 = 28800;
     
     //Sending the raw IR signal at 32Khz 
@@ -107,6 +112,33 @@ void loop() {;
       lcd.print("m "); // Print a message to the LCD
       //Prints Seconds
       lcd.print((Timer+1)%60); // Print a message to the LCD
+      lcd.print("s"); // Print a message to the LCD
+      delay(1000); // delay must be greater than 8 ms (RECORD_GAP_MICROS), otherwise the receiver sees it as one long signal
+      lcd.clear(); //Clears the LCD
+    }
+    //Declaring the timer in seconds, this is how you set the time | 28800 = 8 hours
+    int Timer3 = 28800;
+    
+    //Countdown to Evening Mode
+    while(Timer3 > 0) {
+      Timer3 = Timer3-1;
+      
+      //Prints the temperature
+      lcd.setCursor(0, 0);
+      lcd.print("Temp Set : 74"); // Print a message to the LCD
+      
+      //Prints the Delay
+      lcd.setCursor(0, 1);
+      //Timer
+      lcd.print("Timer:"); // Print a message to the LCD
+      //Prints Hours
+      lcd.print((Timer3+1)/60/60); // Print a message to the LCD
+      lcd.print("h "); // Print a message to the LCD
+      //Prints Minutes
+      lcd.print(((Timer3+1)/60)%60); // Print a message to the LCD
+      lcd.print("m "); // Print a message to the LCD
+      //Prints Seconds
+      lcd.print((Timer3+1)%60); // Print a message to the LCD
       lcd.print("s"); // Print a message to the LCD
       delay(1000); // delay must be greater than 8 ms (RECORD_GAP_MICROS), otherwise the receiver sees it as one long signal
       lcd.clear(); //Clears the LCD
